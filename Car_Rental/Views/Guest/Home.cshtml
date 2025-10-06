@@ -1,0 +1,437 @@
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "RentGo - Car Rental in Minutes";
+}
+
+@model IEnumerable<Car_Rental.Models.Entities.Car>
+
+<!-- ============================================= -->
+<!--          PAGE SPECIFIC CSS STYLES             -->
+<!-- ============================================= -->
+@section Styles {
+    <style>
+        /* --- Hero Section & Filter --- */
+        .hero-section {
+            position: relative;
+            height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .bg-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .hero-section .container {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: clamp(1.5rem, 6vw, 2.5rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            margin-top: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-section-wrapper {
+            position: relative;
+            z-index: 10;
+            margin-top: -100px;
+        }
+
+        .filter-form-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* --- New, Simplified Car Card Styles --- */
+        .simple-car-card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .simple-car-card:hover {
+                transform: translateY(-8px);
+                box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+            }
+
+        .car-image-wrapper {
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .car-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .simple-car-card:hover .car-image {
+            transform: scale(1.05);
+        }
+
+        .car-info {
+            padding: 1.5rem;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .car-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 0.25rem;
+        }
+
+        .car-year {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-view-details {
+            margin-top: auto;
+        }
+
+        /* --- How It Works Section --- */
+        .step-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 1rem;
+            background-color: #ffc107;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: #343a40;
+            transition: transform 0.3s ease;
+        }
+
+        .step-box:hover .step-icon {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        /* --- Why Choose Us Section --- */
+        .feature-box {
+            padding: 2rem;
+            text-align: center;
+            background: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+
+            .feature-box:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: #ffc107;
+            margin-bottom: 1rem;
+        }
+    </style>
+}
+
+<!-- ============================================= -->
+<!--                  HTML BODY                      -->
+<!-- ============================================= -->
+<section class="hero-section" id="top">
+    <video autoplay muted loop playsinline class="bg-video">
+        <source src="~/media/Video.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <h1 class="hero-title">
+                    Hit the Road with Confidence <br />
+                    <span style="color:#ffc107;">RentGo</span> Has You Covered
+                </h1>
+                <p class="hero-subtitle">
+                    Find the perfect car for your next adventure.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container filter-section-wrapper">
+    <div class="filter-form-container">
+        <h3 class="mb-3 text-center">Find Your Perfect Ride</h3>
+        <form asp-controller="Guest" asp-action="Cars" method="get">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-5 col-md-6"><label for="pickupDate" class="form-label">Pick-up Date</label><input type="date" id="pickupDate" name="pickupDate" class="form-control form-control-lg"></div>
+                <div class="col-lg-5 col-md-6"><label for="returnDate" class="form-label">Return Date</label><input type="date" id="returnDate" name="returnDate" class="form-control form-control-lg"></div>
+                <div class="col-lg-2 col-md-12"><button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">Search</button></div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="container my-5 py-5" id="carsSection">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Our Top Rated Vehicles</h2>
+        <a asp-controller="Guest" asp-action="Cars" class="btn btn-outline-dark fw-bold">
+            Show All Cars <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var car in Model)
+            {
+                <div class="col-12 col-md-6 col-lg-4 d-flex align-items-stretch">
+                    <div class="simple-car-card">
+                        <!-- Car Image -->
+                        <div class="car-image-wrapper">
+                            <img src="@(string.IsNullOrEmpty(car.ImageUrl) ? "/images/default-car.png" : car.ImageUrl)"
+                                 class="car-image"
+                                 alt="@car.Brand @car.Model" />
+                        </div>
+
+                        <!-- Car Information -->
+                        <div class="car-info">
+                            <div>
+                                <h5 class="car-title">@car.Brand @car.Model</h5>
+                                <p class="car-year">@car.Year</p>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center p-5 bg-light rounded">
+            <p class="lead text-muted">Sorry, no cars are available at the moment. Please check back later!</p>
+        </div>
+    }
+</div>
+
+<section id="how-it-works" class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How It Works</h2>
+            <p class="text-muted">Get your ideal car in four simple steps.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="step-box text-center">
+                    <div class="step-icon"><i class="bi bi-calendar-check"></i></div>
+                    <h5 class="fw-bold mt-3">Search By Date</h5>
+                    <p class="text-muted small">Enter your travel dates to find available vehicles instantly.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="step-box text-center">
+                    <div class="step-icon"><i class="bi bi-car-front-fill"></i></div>
+                    <h5 class="fw-bold mt-3">Select a Car</h5>
+                    <p class="text-muted small">Browse our diverse fleet and choose the car that fits your needs.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="step-box text-center">
+                    <div class="step-icon"><i class="bi bi-credit-card-2-front"></i></div>
+                    <h5 class="fw-bold mt-3">Book Online Easily</h5>
+                    <p class="text-muted small">Complete your reservation with our secure and easy-to-use booking system.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="step-box text-center">
+                    <div class="step-icon"><i class="bi bi-key-fill"></i></div>
+                    <h5 class="fw-bold mt-3">Pick Up & Drive</h5>
+                    <p class="text-muted small">Visit our location, pick up your keys, and start your journey.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="why-choose-us" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Choose Us?</h2>
+            <p class="text-muted">We provide the best service with benefits you can trust.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="bi bi-tags-fill"></i></div>
+                    <h5 class="fw-bold">Affordable Rates</h5>
+                    <p class="text-muted small">Competitive pricing with no hidden fees, ensuring you get the best value.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="bi bi-headset"></i></div>
+                    <h5 class="fw-bold">24/7 Customer Support</h5>
+                    <p class="text-muted small">Our team is available around the clock to assist you with any inquiries.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                    <h5 class="fw-bold">Insurance & Safety</h5>
+                    <p class="text-muted small">All our vehicles are fully insured and regularly maintained for your safety.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 d-flex align-items-stretch">
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="bi bi-calendar2-x"></i></div>
+                    <h5 class="fw-bold">Easy Cancellation</h5>
+                    <p class="text-muted small">Flexible cancellation policies that give you peace of mind when plans change.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="about">
+    <section class="py-5 bg-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <span class="badge bg-warning text-dark mb-2">Our Story</span>
+                    <h2 class="display-5 fw-bold">The RentGo Journey</h2>
+                    <p class="text-muted">Founded in 2025, RentGo started with a simple goal: to revolutionize the car rental industry. We believed renting a car should be more than a transaction; it should be a seamless experience, giving you the freedom to explore.</p>
+                </div>
+                <div class="col-lg-6">
+                    <img src="https://a.storyblok.com/f/141640/2560x900/48c2689c7f/prototype-large.png" class="img-fluid rounded shadow" alt="Yellow sports car">
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<section id="contact" class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Get In Touch</h2>
+            <p class="text-muted">We're here to help. Contact us anytime for inquiries or support.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-4 col-md-6">
+                <div class="card text-center h-100 border-0 shadow-sm p-4">
+                    <div class="mb-3"><i class="bi bi-geo-alt-fill text-warning fs-1"></i></div>
+                    <h5 class="fw-bold mb-2">Address</h5>
+                    <p class="mb-0 text-muted">Kankesanthurai Road, Jaffna, Sri Lanka</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card text-center h-100 border-0 shadow-sm p-4">
+                    <div class="mb-3"><i class="bi bi-envelope-fill text-warning fs-1"></i></div>
+                    <h5 class="fw-bold mb-2">Mail Us</h5>
+                    <p class="mb-0 text-muted">rentgo19@gmail.com</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="card text-center h-100 border-0 shadow-sm p-4">
+                    <div class="mb-3"><i class="bi bi-telephone-fill text-warning fs-1"></i></div>
+                    <h5 class="fw-bold mb-2">Telephone</h5>
+                    <p class="mb-0 text-muted">(+94) 75 200 4256</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDatePickers();
+            scrollToResultsIfNeeded();
+        });
+
+        function initializeDatePickers() {
+            const pickupDateInput = document.getElementById('pickupDate');
+            const returnDateInput = document.getElementById('returnDate');
+            if (!pickupDateInput || !returnDateInput) return;
+
+            const today = new Date().toISOString().split('T')[0];
+            pickupDateInput.setAttribute('min', today);
+
+            const updateReturnDateMin = () => {
+                const pickupValue = pickupDateInput.value;
+                if (pickupValue) {
+                    let minReturnDate = new Date(pickupValue);
+                    minReturnDate.setDate(minReturnDate.getDate() + 1);
+                    const minReturnDateString = minReturnDate.toISOString().split('T')[0];
+                    returnDateInput.setAttribute('min', minReturnDateString);
+                    if (returnDateInput.value && returnDateInput.value <= pickupValue) {
+                        returnDateInput.value = '';
+                    }
+                } else {
+                    returnDateInput.removeAttribute('min');
+                }
+            };
+
+            pickupDateInput.addEventListener('change', updateReturnDateMin);
+            // Ensure the return date is validated on page load if pickup date is already set
+            updateReturnDateMin();
+        }
+
+        function scrollToResultsIfNeeded() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('pickupDate')) {
+                const carsSection = document.getElementById('carsSection');
+                if (carsSection) {
+                    // Using a timeout gives the page a moment to render before scrolling
+                    setTimeout(() => {
+                        carsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 200);
+                }
+            }
+        }
+    </script>
+}
